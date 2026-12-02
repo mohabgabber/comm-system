@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}{{ heading }}{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div><h1>{{ heading }}</h1><p>Track team requests from submission to resolution.</p></div>
+  <a class="button" href="{% url 'request-new' %}"><span aria-hidden="true">+</span> New request</a>
+</header>
+<dl class="summary" aria-label="Request counts">
+  {% for label, value in counts %}<div><dt>{{ label }}</dt><dd>{{ value }}</dd></div>{% endfor %}
+</dl>
+<form class="filters" method="get" aria-label="Filter requests">
+  {% for field in form %}<div>{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endfor %}
+  <button class="button secondary" type="submit">Apply filters</button>
+</form>
+{% if page.object_list %}
+<div class="panel table-wrap" role="region" aria-label="Requests" tabindex="0">
+<table>
+  <thead><tr><th scope="col">ID</th><th scope="col">Request</th><th scope="col" class="team-col">Team</th><th scope="col" class="assignee-col">Assignee</th><th scope="col">Status</th><th scope="col" class="date-col">Submitted</th><th scope="col" class="date-col">Updated</th></tr></thead>
+  <tbody>{% for item in page %}
+  <tr>
+    <td class="reference">{{ item.reference }}</td>
+    <td><a class="request-link" href="{% url 'request-detail' item.pk %}">{{ item.title }}</a><small class="row-kind">{{ item.get_kind_display }}<span class="mobile-team"> · {{ item.team }}</span></small></td>
+    <td class="team-col">{{ item.team }}</td>
+    <td class="assignee-col">{% if item.assignee %}{{ item.assignee.get_full_name|default:item.assignee.username }}{% else %}Unassigned{% endif %}</td>
+    <td><span class="pill {{ item.status }}">{{ item.get_status_display }}</span></td>
+    <td class="date-col"><time datetime="{{ item.created_at|date:'c' }}">{{ item.created_at|date:"M j, Y" }}</time></td>
+    <td class="date-col"><time datetime="{{ item.updated_at|date:'c' }}">{{ item.updated_at|date:"M j, Y" }}</time></td>
+  </tr>
+  {% endfor %}</tbody>
+</table>
+</div>
+{% include "communications/pager.html" %}
+{% else %}
+<section class="panel empty"><h2>No requests here</h2>
+<p>{% if form.is_bound %}Try clearing a filter or using another search term.{% elif section == "assigned" %}Requests assigned to you will show here.{% elif section == "submitted" %}Requests you submit will show here.{% else %}Submit a request or propose an addition for one of your teams.{% endif %}</p>
+{% if form.is_bound %}<a href="{{ request.path }}">Clear filters</a>{% endif %}
+</section>
+{% endif %}
+{% endblock %}

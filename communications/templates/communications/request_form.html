@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}{{ heading }}{% endblock %}
+{% block content %}
+<a class="back" href="{{ return_url }}">← {% if item %}{{ item.reference }}{% else %}Back to requests{% endif %}</a>
+<header class="page-head"><div><h1>{{ heading }}</h1>
+{% if not item %}<p>Ask for work or propose an addition for your team.</p>{% endif %}
+</div></header>
+{% if has_team %}
+<form method="post" class="panel form-stack entry">
+  {% csrf_token %}{{ form.as_div }}
+  <div class="form-actions"><button class="button" type="submit">{% if item %}Save changes{% else %}Submit request{% endif %}</button><a href="{{ return_url }}">Cancel</a></div>
+</form>
+{% else %}<section class="panel empty"><h2>Join a team to submit requests</h2><p>Ask a workspace administrator to add you to the appropriate team.</p></section>{% endif %}
+{% endblock %}

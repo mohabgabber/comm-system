@@ -1,0 +1,12 @@
+services:
+  web:
+    build: .
+    environment:
+      COMM_DEBUG: "1"
+    command: ["sh", "-c", "python manage.py migrate --noinput && exec python manage.py runserver 0.0.0.0:8000 --noreload"]
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - comm-data:/app/data
+volumes:
+  comm-data:

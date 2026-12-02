@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Sign in{% endblock %}
+{% block content %}
+<section class="sign-in">
+  <a class="brand" href="{% url 'login' %}"><span class="brand-mark" aria-hidden="true"></span>Comm System</a>
+  <h1>Sign in</h1><p>Open your team’s requests and additions.</p>
+  <form class="form-stack" method="post">
+    {% csrf_token %}
+    {{ form.as_div }}
+    {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+    <button class="button" type="submit">Sign in</button>
+  </form>
+</section>
+{% endblock %}

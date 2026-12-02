@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Teams{% endblock %}
+{% block content %}
+<header class="page-head"><div><h1>Your teams</h1><p>Find the people who can act on your requests.</p></div></header>
+<div class="team-grid">
+{% for team in teams %}
+<section class="panel detail-section">
+  <h2>{{ team.name }}</h2>
+  <ul class="members">
+  {% for membership in team.memberships.all %}
+    {% if membership.user.is_active %}
+    <li><strong>{{ membership.user.get_full_name|default:membership.user.username }}</strong><span>{{ membership.get_role_display }}</span></li>
+    {% endif %}
+  {% endfor %}
+  </ul>
+  <a class="outline button" href="{% url 'inbox' %}?team={{ team.pk }}">View team requests</a>
+</section>
+{% empty %}
+<section class="panel empty"><h2>No teams yet</h2><p>Ask a workspace administrator to add you to a team.</p></section>
+{% endfor %}
+</div>
+{% endblock %}

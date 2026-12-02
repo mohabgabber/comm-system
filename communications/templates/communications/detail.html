@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}{{ item.reference }} · {{ item.title }}{% endblock %}
+{% block content %}
+<a class="back" href="{% url 'inbox' %}">← Back to requests</a>
+<header class="page-head detail-head">
+  <div><h1>{{ item.title }}</h1>
+  <p class="detail-id"><span class="reference">{{ item.reference }}</span> <span class="pill {{ item.status }}">{{ item.get_status_display }}</span></p></div>
+</header>
+<div class="detail-grid">
+  <div>
+    <section class="panel detail-section">
+      <h2>Description</h2><div class="body-copy">{{ item.description|linebreaks }}</div>
+    </section>
+    <section class="panel detail-section" id="activity">
+      <h2>Activity</h2>
+      <ol class="timeline">
+        {% for event in activity %}
+        <li><span class="timeline-dot {{ event.kind }}" aria-hidden="true"></span><div>
+          <div class="event-head"><strong>{% if event.actor %}{{ event.actor.get_full_name|default:event.actor.username }}{% else %}Former team member{% endif %}</strong><time datetime="{{ event.created_at|date:'c' }}">{{ event.created_at|date:"M j, Y · H:i" }} UTC</time></div>
+          <div class="body-copy">{{ event.body|linebreaks }}</div>
+        </div></li>
+        {% empty %}<li><p>No activity yet.</p></li>{% endfor %}
+      </ol>
+      {% include "communications/pager.html" %}
+    </section>
+    <section class="panel detail-section">
+      <h2>Post an update</h2>
+      <form class="form-stack" method="post" action="{% url 'request-update' item.pk %}">
+        {% csrf_token %}{{ form.as_div }}<button class="button" type="submit">Post update</button>
+      </form>
+    </section>
+  </div>
+  <aside class="panel detail-section metadata">
+    <h2>Request details</h2>
+    <dl>
+      <div><dt>Team</dt><dd>{{ item.team }}</dd></div>
+      <div><dt>Assignee</dt><dd>{% if item.assignee %}{{ item.assignee.get_full_name|default:item.assignee.username }}{% else %}Unassigned{% endif %}</dd></div>
+      <div><dt>Type</dt><dd>{{ item.get_kind_display }}</dd></div>
+      <div><dt>Priority</dt><dd><span class="pill priority-{{ item.priority }}">{{ item.get_priority_display }}</span></dd></div>
+      <div><dt>Status</dt><dd><span class="pill {{ item.status }}">{{ item.get_status_display }}</span></dd></div>
+      {% if item.resolved_at %}<div><dt>Resolved on</dt><dd>{{ item.resolved_at|date:"M j, Y" }}</dd></div>{% endif %}
+    </dl>
+    {% if allow_edit %}<a class="button outline" href="{% url 'request-edit' item.pk %}">Edit request</a>{% endif %}
+  </aside>
+</div>
+{% endblock %}
