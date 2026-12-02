@@ -124,6 +124,10 @@ td { overflow-wrap: anywhere; }
   .filters .button { justify-self: start; }
   .date-col { display: none; }
 }
+@media (850px < width <= 1140px) {
+  .rail .brand { gap: .55rem; font-size: 1.2rem; }
+  .rail .brand-mark { width: 1.5rem; }
+}
 @media (max-width: 850px) {
   .workspace { grid-template-columns: minmax(0,1fr); }
   .rail { position: static; height: auto; gap: .65rem; padding: .65rem max(1rem,3vw); }
@@ -149,3 +153,6 @@ td { overflow-wrap: anywhere; }
   .summary dt { font-size: .79rem; }
   .empty, .detail-section, .entry { padding: .88rem .91rem; }
 }
+
+.project-credit { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem 1rem; margin-block-start: 2rem; padding-block: 1rem; border-block-start: 1px solid var(--line); font-size: .9rem; }
+.project-credit a { color: inherit; text-underline-offset: .22em; }
